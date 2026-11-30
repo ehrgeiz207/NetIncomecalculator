@@ -1,0 +1,36 @@
+# API group and version used for scheduled and batch workloads
+apiVersion: batch/v1
+# Workload type that creates Jobs on a recurring schedule
+kind: CronJob
+metadata:
+  # Resource name used to inspect, manage, or delete the CronJob
+  name: example-cronjob
+  # Key-value pairs used to filter, select, and group objects
+  labels:
+    app: example-app
+spec:
+  # Cron expression defining execution times (minute hour day-of-month month day-of-week)
+  schedule: "*/10 * * * *"
+  # Number of completed Job objects retained for log inspection
+  successfulJobsHistoryLimit: 5
+  # Number of failed Job objects retained for troubleshooting
+  failedJobsHistoryLimit: 1
+  # Job template instantiated each time the schedule triggers
+  jobTemplate:
+    spec:
+      # Number of failed pod retries allowed per Job before marking it Failed
+      backoffLimit: 0
+      # Pod template used for each Job created by the CronJob
+      template:
+        spec:
+          # Restart policy for containers within the pod (Never or OnFailure for Jobs)
+          restartPolicy: Never
+          containers:
+            # Identifier for the container within the pod
+          - name: worker
+            # Container image name and tag to run
+            image: example-image:1.0
+            # Controls when the node pulls the image (Always, IfNotPresent, or Never)
+            imagePullPolicy: IfNotPresent
+            # Arguments passed to the container's entrypoint command
+            args: ["71850", "3"]

@@ -1,0 +1,47 @@
+#  API group and version used for batch workloads
+apiVersion: batch/v1
+# Workload type 
+kind: Job
+metadata:
+  # Resource name used to inspect, manage, or delete the Job
+  name: netincome-job
+  # Key-value pairs used to filter, select, and group objects
+  labels:
+    app: netincome
+spec:
+  # Number of failed pod attempts allowed before marking the Job as Failed
+  backoffLimit: 0
+  # The blueprint for the Pod this Job creates
+  template:
+    spec:
+    #Policy governing container restarts after exit (Never or OnFailure for Jobs)
+      restartPolicy: Never
+      # Pod-level security rules
+      securityContext:
+        # Refuse to start if the container would run as root
+        runAsNonRoot: true
+        # Run as user ID 65534 ("nobody"), matching USER in the Dockerfile
+        runAsUser: 65534
+      containers:
+      # Identifier for the container within the pod
+      - name: netincome-application
+        # Container image name and tag to run
+        image: netincome:1.0
+        # Use the local image if it exists, only pull from a registry if it doesn't
+        imagePullPolicy: IfNotPresent
+        # Arguments passed to /netincome - monthly salary 50000, 12 months
+        # Expected output: Total net income - KES 468349.80
+        args: ["45000", "12"]
+        # CPU and memory settings
+        resources:
+          # Hard ceiling: the container cannot go above this
+          limits:
+            # (Hard memory ceiling)- kills if it uses more
+            memory: "128Mi"
+            #(Maximum CPU allocation)
+            cpu: "500m"
+          # Minimum the scheduler reserves when choosing where to run the Pod
+          requests:
+            memory: "32Mi"
+          #limit of 50m
+            cpu: "50m"

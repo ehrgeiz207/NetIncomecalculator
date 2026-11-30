@@ -146,7 +146,8 @@ int main(int argc, char* argv[]) {
             fprintf(stderr, "Error: salary must be a valid number and months must be a positive whole number.\n");
             return 1;
         }
-    } else if (argc == 1) {
+    }
+    else if (argc == 1) {
         char buf[128];
         if (!prompt_line("Enter the monthly salary (KES): ", buf, sizeof(buf)) || !parse_double(buf, &salary)) {
             fprintf(stderr, "Invalid number.\n");
@@ -156,7 +157,8 @@ int main(int argc, char* argv[]) {
             fprintf(stderr, "Error: months must be a positive whole number.\n");
             return 1;
         }
-    } else {
+    }
+    else {
         fprintf(stderr, "Usage: %s [<monthly_salary> <months>]\n", argv[0]);
         return 1;
     }
