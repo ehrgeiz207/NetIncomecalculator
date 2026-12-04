@@ -47,7 +47,7 @@ check_invalid "50000"
 check_invalid "50000 1 12"
 
 # Zero values 
-check_invalid "0 1" "Total net income : KES 0.00"
+check_valid "0 1" "Total net income : KES 0.00"
 check_invalid "50000 0"
 
 # Negative numbers
