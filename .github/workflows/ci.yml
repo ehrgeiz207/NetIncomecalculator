@@ -1,0 +1,137 @@
+name: CI
+# Triggers on pushes to main or broken, and on all pull requests
+on:
+  push:
+    branches: [main, broken]
+  pull_request:
+
+jobs:
+  # Job 1: check Dockerfile for errors
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: error
+
+# Job 2: build netincome:1.0, run test.sh, and export image/test artifacts
+  build-and-test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+      
+# Load image into local Docker daemon on this runner
+      - name: Build image
+        
+        uses: docker/build-push-action@v6
+        with:
+  
+          context: .
+          load: true
+          tags: netincome:1.0
+
+# pipefail ensures test.sh failure isn't masked by tee
+      - name: Run test script
+      
+        run: |
+          # Make sure test.sh is allowed to run
+          chmod +x test.sh
+          # Run the tests, show output on screen AND save it to a file
+          # (tee does both). Note: the pipeline fails if test.sh exits with an error
+          set -o pipefail
+          ./test.sh netincome:1.0 | tee test-results.txt
+
+      - name: Save image for the next job
+      
+        run: docker save netincome:1.0 -o netincome-image.tar
+
+      - name: Upload test results and image
+       
+        uses: actions/upload-artifact@v4
+        with:
+         
+          name: build-output
+          
+          path: |
+            test-results.txt
+            netincome-image.tar
+
+# Job 3: verify Kubernetes Job completion and CronJob creation in Minikube
+  kubernetes-test:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-output
+
+      - name: Start minikube
+        uses: medyagh/setup-minikube@latest
+
+      - name: Load image into minikube
+        run: |
+          # Put the image back into this VM's Docker from the .tar file
+          docker load -i netincome-image.tar
+          # Copy it into Minikube so Kubernetes can use it
+          minikube image load netincome:1.0
+# Apply Job manifest, wait up to 60s for completion, and display logs
+      - name: Run the Job (must succeed)
+        run: |
+          # Create the Job
+          kubectl apply -f Job.yaml
+          # Wait up to 60 seconds for it to finish successfully.
+          # If it doesn't, this step fails and so does the pipeline
+          kubectl wait --for=condition=complete job/netincome-job --timeout=60s
+          # Print the program's output into the pipeline log
+          kubectl logs job/netincome-job
+
+      - name: Check the CronJob is created
+        run: |
+          kubectl apply -f CronJob.yaml
+          # Confirms the CronJob exists. It doesn't wait for it to fire
+          kubectl get cronjob netincome-cron
+
+  # Job 4: publish multi-tag image to ghcr.io only on main
+  publish:
+    needs: [build-and-test, kubernetes-test]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+# Lowercase owner slug for container registry compatibility
+      - name: Lowercase the owner name
+        id: owner
+        run: echo "name=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          
+          username: ${{ github.actor }}
+       
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Build the image again and push it to the registry
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          # Upload the image instead of keeping it on the VM
+          push: true
+      
+          tags: |
+            ghcr.io/${{ steps.owner.outputs.name }}/netincome:1.0
+            ghcr.io/${{ steps.owner.outputs.name }}/netincome:latest
+            ghcr.io/${{ steps.owner.outputs.name }}/netincome:${{ github.sha }}

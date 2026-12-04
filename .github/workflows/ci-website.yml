@@ -1,0 +1,39 @@
+# End-to-end web workflow ("CI Website") testing server.py + netincome:1.0 via test-web.sh.
+name: CI Website
+
+on:
+  push:
+    branches: [main, broken]
+  pull_request:
+
+jobs:
+  # Runs server.py against a freshly built netincome:1.0 image and checks endpoints with curl.
+  website-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+# Build image locally so server.py can execute `docker run netincome:1.0`.
+      - name: Build the image
+        run: docker build -t netincome:1.0 .
+# Start server in background, poll until ready, and run test-web.sh preserving exit status.
+      - name: Start the server and run the website tests
+        run: |
+          # Make "| tee" keep the exit code of test-web.sh
+          set -o pipefail
+          # Start the website in the background (the & does that)
+          python3 server.py &
+          # Wait up to 10 seconds until the server answers
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            curl -s http://localhost:8000 > /dev/null && break
+            sleep 1
+          done
+          # Run the website tests and save the output
+          sh test-web.sh | tee test-web-results.txt
+# Upload test log even if test-web.sh fails.
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+        
+          name: website-test-results
+          path: test-web-results.txt
