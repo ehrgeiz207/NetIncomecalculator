@@ -92,3 +92,14 @@ Verifies that:
 
 Prints PASS/FAIL results for each check.
 
+
+### GitHub Actions
+
+GitHub Actions runs the project's checks automatically on a fresh virtual machine for each job using the workflows in `.github/workflows/`. In the **Actions** tab, a green tick means all checks passed, while a red cross indicates a failure.
+
+* **`.github/workflows/ci.yml`** (`CI`) runs four sequential jobs:
+  * **`lint`** — checks `Dockerfile` with Hadolint for errors.
+  * **`build-and-test`** — builds the `netincome:1.0` image, runs `test.sh`, and uploads the test output and image artifact.
+  * **`kubernetes-test`** — loads the built image into a cluster and verifies the Kubernetes `Job` and `CronJob`.
+  * **`publish`** — pushes image tags to the container registry on pushes to `main` after earlier checks pass.
+* **`.github/workflows/ci-website.yml`** (`CI Website`) — builds the image, starts the web server, and runs `test-web.sh` against the live endpoints, uploading the test results artifact.
