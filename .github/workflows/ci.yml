@@ -95,7 +95,7 @@ jobs:
 
       - name: Check the CronJob is created
         run: |
-          kubectl apply -f CronJob.yaml
+          kubectl apply -f Cronjob.yaml
           # Confirms the CronJob exists. It doesn't wait for it to fire
           kubectl get cronjob netincome-cron
 
