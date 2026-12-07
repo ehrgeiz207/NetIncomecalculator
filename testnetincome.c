@@ -2,7 +2,7 @@
  groups tests by:
  1.timing 2.size 3.viewpoint 4.non-functional quality.
  Skips optional service/UI checks if unavailable.
- * Build & run (cmd.exe): gcc -o test_netincome test_netincome_win.c -lm && test_netincome */
+ * Build & run (cmd.exe): gcc -o test_netincome test_netincome.c -lm && test_netincome */
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -88,6 +88,20 @@ static int netincome(const char *args, char *out, size_t size) {
     char command[2200];
     snprintf(command, sizeof command, "netincome_test.exe %s", args);
     return run(command, out, size);
+}
+
+/* run_with_input: runs the program and "types" the given text into it, like a person at the keyboard */
+static int run_with_input(const char *text, char *out, size_t size) {
+    FILE *f = fopen("netincome_input.txt", "w");   /* make a small file holding the typed answers */
+    if (f == NULL) {
+        out[0] = '\0';
+        return -1;
+    }
+    fputs(text, f);
+    fclose(f);
+    int code = run("netincome_test.exe < netincome_input.txt", out, size);   /* feed the file to the program */
+    remove("netincome_input.txt");                                            /* delete the file again */
+    return code;
 }
 
 static int website(const char *path, int with_headers, char *out, size_t size) {
@@ -230,7 +244,7 @@ static void test_acceptance(void) {
     heading("ACCEPTANCE", "Does it give the USER what they need? (the user decides, not the developer)");
     const char *type = "acceptance";
     char out[300], negative[300];
-    run("(echo 50000& echo 12) | netincome_test.exe", out, sizeof out);   /* the employee types 50000, Enter, 12, Enter */
+    run_with_input("50000\n12\n", out, sizeof out);   /* the employee types 50000, Enter, 12, Enter */
     check(type, "story A: typing 50000 and 12 gives the answer KES 468349.80",
           strstr(out, "Total net income : KES 468349.80") != NULL);
 
@@ -245,7 +259,7 @@ static void test_ui(void) {
     heading("UI", "Is what the person SEES and TYPES clear?");
     const char *type = "ui";
     char out[300];
-    run("(echo 50000) | netincome_test.exe", out, sizeof out);      
+    run_with_input("50000\n", out, sizeof out);   /* give a salary, then stop */     
     check(type, "the program asks for 'Enter the monthly salary (KES):' and then 'Enter the number of months:'",
           strstr(out, "Enter the monthly salary (KES):") != NULL && strstr(out, "Enter the number of months:") != NULL);
     check(type, "the web page has a Monthly salary box, a Number of months box and a Calculate button",
@@ -364,6 +378,7 @@ int main(void) {
 
     remove("netincome_test.exe");       /* clean up the files we made */
     remove("netincome_pwned");
+    remove("netincome_input.txt");
 
     printf("\n%d passed, %d failed, %d skipped\n", passed, failed, skipped);
     if (failed == 0) {

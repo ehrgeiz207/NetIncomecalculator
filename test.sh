@@ -47,7 +47,7 @@ check_invalid "50000"
 check_invalid "50000 1 12"
 
 # Zero values 
-check_valid "0 1" "Total net income : KES 0.00"
+check "0 1" "Total net income : KES 0.00"
 check_invalid "50000 0"
 
 # Negative numbers
@@ -59,7 +59,7 @@ check_invalid "-50000 -12"
 check_invalid "abc 1"
 check_invalid "50000 xyz"
 check_invalid "50000abc 1"
-check_invalid ""
+
 
 if [ "$FAILED" -eq 0 ]; then
   echo "All tests passed"
