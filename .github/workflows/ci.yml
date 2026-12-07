@@ -97,7 +97,7 @@ jobs:
         run: |
           kubectl apply -f Cronjob.yaml
           # Confirms the Cronjob exists. It doesn't wait for it to fire
-          kubectl get cronjob netincome-cron
+          kubectl get cronjob example-cronjob
 
   # Job 4: publish multi-tag image to ghcr.io only on main
   publish:
