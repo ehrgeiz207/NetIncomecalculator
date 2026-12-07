@@ -93,10 +93,10 @@ jobs:
           # Print the program's output into the pipeline log
           kubectl logs job/netincome-job
 
-      - name: Check the CronJob is created
+      - name: Check the Cronjob is created
         run: |
           kubectl apply -f Cronjob.yaml
-          # Confirms the CronJob exists. It doesn't wait for it to fire
+          # Confirms the Cronjob exists. It doesn't wait for it to fire
           kubectl get cronjob netincome-cron
 
   # Job 4: publish multi-tag image to ghcr.io only on main
