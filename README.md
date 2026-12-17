@@ -1,23 +1,42 @@
-# NET-INCOME-CALCULATOR
+<div align="center">
+
+<h1><span style="color:#7B1E2B">NET-INCOME-CALCULATOR</span></h1>
+
+<p>
+  <img src="https://img.shields.io/badge/C-7B1E2B?style=for-the-badge&logo=c&logoColor=white" alt="C" />
+  <img src="https://img.shields.io/badge/Docker-C9973A?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/Kubernetes-7B1E2B?style=for-the-badge&logo=kubernetes&logoColor=white" alt="Kubernetes" />
+  <img src="https://img.shields.io/badge/Git-C9973A?style=for-the-badge&logo=git&logoColor=white" alt="Git" />
+  <img src="https://img.shields.io/badge/GitHub_Actions-7B1E2B?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions" />
+  <img src="https://img.shields.io/badge/Python-C9973A?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+</p>
 
 **Jaden Mburu Muthoni**  
 jmuthoni@constructor.university  
 Software Development Project 2026.
 
----
+<br />
 
-## About the Program
+<img src="architecture.jpeg" alt="Net Income Calculator Architecture" width="850" />
+
+</div>
+
+<br />
+
+<img src="https://img.shields.io/badge/-%20-C9973A?style=flat&labelColor=C9973A" width="100%" height="3" alt="" />
+
+## 📋 About the Program
 
 This program accepts two inputs: **Monthly gross salary** and **number of months**.
 It then calculates the total net income for the timeframe.
 It can be useful for budgeting or for loan calculation.
 It is based on the Kenyan Tax system and uses the Kenyan currency (Kenya Shillings(KES))
 
----
+<img src="https://img.shields.io/badge/-%20-C9973A?style=flat&labelColor=C9973A" width="100%" height="3" alt="" />
 
-## Concepts used in the Project
+## 🧩 Concepts used in the Project
 
-### Git
+### 🌿 Git
 
 Git is a version control system. It helps to keep track of files, changes, the owners of the changes and marks merge conflicts. It has many advantages including:
 
@@ -26,16 +45,16 @@ Git is a version control system. It helps to keep track of files, changes, the o
 3. **Helps maintain a clean version of code that is stable** by allowing people to test ideas or new features in different branches before committing them.
 4. **Keeps a snapshot** of previous versions of code.
 
-In this project, git tracks my files and changes.
+> In this project, git tracks my files and changes.
 
-### Docker
+### 🐳 Docker
 
 Docker is a platform and set of tools for building, packaging, distributing, and running software inside containers.
 A container is a standard unit of software that packages code and all its dependencies that it needs to run.
 Therefore, docker allows for an app or a piece of software to run on different machines or computers without having to install anything, despite running different operating systems.
 The dockerfile contains all the instructions and commands needed to build and image.
 
-### Kubernetes
+### ☸️ Kubernetes
 
 Kubernetes is an orchestration tool for containers.
 It automatically manages containers which includes starting them, connecting them, scaling them through systems such as the Horizontal Pod Autoscaler, Vertical Pod Autoscaler or Cluster Autoscaler, and fixing them when they break.
@@ -46,9 +65,9 @@ A **job** is task that runs once and terminates. The `Job.yaml` file in this pro
 
 A **Cronjob** is a periodic job. The `CronJob.yaml` file in this project schedules a job for every 10 minutes. It keeps a log of 5 successful runs and in case on failure it stores only one instance.
 
----
+<img src="https://img.shields.io/badge/-%20-C9973A?style=flat&labelColor=C9973A" width="100%" height="3" alt="" />
 
-## Testing
+## 🧪 Testing
 
 ### `test.sh` (End-to-End Docker Tests)
 
@@ -92,8 +111,7 @@ Verifies that:
 
 Prints PASS/FAIL results for each check.
 
-
-### GitHub Actions
+### ⚙️ GitHub Actions
 
 GitHub Actions runs the project's checks automatically on a fresh virtual machine for each job using the workflows in `.github/workflows/`. In the **Actions** tab, a green tick means all checks passed, while a red cross indicates a failure.
 
@@ -103,3 +121,46 @@ GitHub Actions runs the project's checks automatically on a fresh virtual machin
   * **`kubernetes-test`** — loads the built image into a cluster and verifies the Kubernetes `Job` and `CronJob`.
   * **`publish`** — pushes image tags to the container registry on pushes to `main` after earlier checks pass.
 * **`.github/workflows/ci-website.yml`** (`CI Website`) — builds the image, starts the web server, and runs `test-web.sh` against the live endpoints, uploading the test results artifact.
+
+<img src="https://img.shields.io/badge/-%20-C9973A?style=flat&labelColor=C9973A" width="100%" height="3" alt="" />
+
+## 🚀 Commands & Usage
+
+### 1. Build the Docker Image
+
+Build the `netincome:1.0` image from `Dockerfile`:
+
+```bash
+docker build -t netincome:1.0 .
+```
+
+### 2. Run Tests
+
+```bash
+gcc -Wall -Wextra -o testnetincome testnetincome.c
+./testnetincome
+./test.sh netincome:1.0
+```
+
+### 3. Kubernetes
+
+```bash
+minikube image load netincome:1.0
+kubectl apply -f Job.yaml
+kubectl apply -f Cronjob.yaml
+kubectl get jobs,cronjobs,pods
+kubectl logs job/netincome-job
+```
+
+### 4. Run the webserver. End point http://localhost8000
+
+```bash
+python server.py
+```
+
+### 5. Run the test-web while the server is running
+
+```bash
+./test-web.sh
+```
+
