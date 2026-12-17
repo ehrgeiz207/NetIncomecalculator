@@ -5,30 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Net Income Calculator</title>
 
-  <!-- Fonts: Fraunces (display) + DM Sans (body). Falls back to Georgia / system fonts offline. -->
+  <!-- Font: Lexend (friendly, rounded geometric sans). Falls back to system fonts offline. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      /* Original colour scheme */
-      --page: #f7f3eb;
-      --card: #fffdf9;
-      --field: #faf7f2;
-      --border: #e5ddd0;
-      --border-strong: #cfc5b6;
-      --ink: #24211e;
-      --muted: #5e574f;
-      --green: #2f5d50;
-      --green-dark: #254a40;
-      --green-deep: #1f473c;
-      --green-tint: #e8efec;
-      --error: #b42318;
-      --error-bg: #fdeeec;
+      /* Palette drawn from the print: black, mustard, rust, ivory */
+      --page: #f3ead7;
+      --ivory: #fffaf0;
+      --black: #18130f;
+      --ink: #1c1612;
+      --muted: #6a5b49;
+      --line: #dccdae;
+      --mustard: #e6b63a;
+      --rust: #b4531a;
+      --rust-dark: #8f3f12;
+      --note: #fbf0d2;
+      --error: #a8281a;
+      --error-bg: #fdece6;
 
-      --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-      --font-body: "DM Sans", "Segoe UI", Arial, sans-serif;
+      --font-display: "Lexend", "Segoe UI", system-ui, Arial, sans-serif;
+      --font-body: "Lexend", "Segoe UI", system-ui, Arial, sans-serif;
     }
 
     * { box-sizing: border-box; }
@@ -37,18 +36,35 @@
       margin: 0;
       min-height: 100vh;
       font-family: var(--font-body);
-      background-color: var(--page);
-      background-image: radial-gradient(900px 420px at 50% -8%, #fffdf9, rgba(247, 243, 235, 0) 70%);
       color: var(--ink);
       line-height: 1.55;
+      background-color: var(--page);
+      background-image: radial-gradient(900px 440px at 50% -10%, #fff8e8, rgba(243, 234, 215, 0) 70%);
       display: flex;
       justify-content: center;
-      padding: 56px 20px 64px;
+      padding: 48px 20px 60px;
     }
 
     .wrap {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
+    }
+
+    /* ---------- The band: a mudcloth-style print framing the card ---------- */
+    .frame {
+      padding: 16px;
+      border-radius: 8px;
+      background-color: var(--black);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Crect width='36' height='18' fill='%2318130f'/%3E%3Cpolyline points='0,4 9,10 18,4 27,10 36,4' fill='none' stroke='%23e6b63a' stroke-width='2.4'/%3E%3Cpolyline points='0,9 9,15 18,9 27,15 36,9' fill='none' stroke='%23b4531a' stroke-width='2.4'/%3E%3Ccircle cx='9' cy='2.6' r='1.1' fill='%23ffffff'/%3E%3Ccircle cx='27' cy='2.6' r='1.1' fill='%23ffffff'/%3E%3Ccircle cx='18' cy='14.8' r='1.7' fill='none' stroke='%23ffffff' stroke-width='1'/%3E%3Ccircle cx='0' cy='14.8' r='1.7' fill='none' stroke='%23ffffff' stroke-width='1'/%3E%3Ccircle cx='36' cy='14.8' r='1.7' fill='none' stroke='%23ffffff' stroke-width='1'/%3E%3C/svg%3E");
+      background-repeat: round;
+      box-shadow: 0 22px 40px -24px rgba(28, 22, 18, 0.55);
+    }
+
+    .card {
+      background-color: var(--ivory);
+      border-radius: 3px;
+      padding: 30px 26px 26px;
+      box-shadow: 0 0 0 2px var(--mustard);
     }
 
     /* ---------- Heading ---------- */
@@ -60,26 +76,19 @@
       margin: 0 0 8px;
       font-family: var(--font-display);
       font-weight: 600;
-      font-size: clamp(28px, 6vw, 36px);
-      line-height: 1.15;
+      font-size: clamp(24px, 6.5vw, 31px);
+      line-height: 1.2;
       letter-spacing: -0.01em;
+      color: var(--ink);
     }
     .subtitle {
       margin: 0 auto;
-      max-width: 40ch;
+      max-width: 38ch;
       font-size: 15px;
       color: var(--muted);
     }
 
-    /* ---------- Calculator card ---------- */
-    .card {
-      background-color: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 30px 28px 28px;
-      box-shadow: 0 1px 2px rgba(36, 33, 30, 0.04), 0 18px 40px -18px rgba(36, 33, 30, 0.18);
-    }
-
+    /* ---------- Inputs ---------- */
     .field + .field { margin-top: 20px; }
 
     label {
@@ -87,37 +96,38 @@
       margin-bottom: 8px;
       font-size: 14px;
       font-weight: 600;
+      color: var(--rust-dark);
     }
 
     .input-shell {
       display: flex;
       align-items: stretch;
-      background-color: var(--field);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
+      background-color: #ffffff;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
       overflow: hidden;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     .input-shell:focus-within {
-      border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(47, 93, 80, 0.14);
+      border-color: var(--rust);
+      box-shadow: 0 0 0 3px rgba(180, 83, 26, 0.2);
     }
     .affix {
       display: flex;
       align-items: center;
-      padding: 0 14px;
+      padding: 0 15px;
       font-size: 14px;
       font-weight: 600;
-      color: var(--green);
-      background-color: var(--green-tint);
-      border-right: 1px solid var(--border-strong);
+      color: var(--rust-dark);
+      background-color: #f8e7b8;
+      border-right: 1.5px solid var(--line);
     }
     .affix.end {
       border-right: none;
-      border-left: 1px solid var(--border-strong);
+      border-left: 1.5px solid var(--line);
       font-weight: 500;
       color: var(--muted);
-      background-color: #f1ece2;
+      background-color: #f4ecdb;
     }
     input {
       flex: 1;
@@ -132,56 +142,33 @@
       outline: none;
     }
 
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .chip {
-      font-family: var(--font-body);
-      font-size: 13px;
-      font-weight: 500;
-      padding: 6px 14px;
-      color: var(--green);
-      background: transparent;
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-    }
-    .chip:hover { border-color: var(--green); background-color: var(--green-tint); }
-    .chip[aria-pressed="true"] {
-      background-color: var(--green);
-      border-color: var(--green);
-      color: #ffffff;
-    }
-
+    /* ---------- Button ---------- */
     .cta {
       width: 100%;
       margin-top: 28px;
-      padding: 14px 18px;
-      font-family: var(--font-body);
-      font-size: 16px;
-      font-weight: 600;
-      color: #ffffff;
-      background-color: var(--green);
+      padding: 15px 18px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: #f8dd8f;
+      background-color: var(--black);
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 18px -10px rgba(47, 93, 80, 0.9);
-      transition: background-color 0.15s, transform 0.1s;
+      box-shadow: 0 4px 0 var(--rust), 0 10px 18px -8px rgba(24, 19, 15, 0.7);
+      transition: background-color 0.15s, transform 0.1s, box-shadow 0.1s;
     }
-    .cta:hover { background-color: var(--green-dark); }
-    .cta:active { transform: translateY(1px); }
+    .cta:hover { background-color: #2c2218; }
+    .cta:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rust); }
     .cta[disabled] { opacity: 0.75; cursor: progress; }
 
     :focus-visible {
-      outline: 3px solid rgba(47, 93, 80, 0.45);
+      outline: 3px solid rgba(180, 83, 26, 0.5);
       outline-offset: 2px;
     }
 
-    /* ---------- Result: payslip ---------- */
+    /* ---------- Result: a banknote ---------- */
     #output { margin-top: 26px; }
 
     .hint {
@@ -190,46 +177,78 @@
       text-align: center;
       font-size: 14px;
       color: var(--muted);
-      border: 1px dashed var(--border-strong);
-      border-radius: 10px;
+      border: 1.5px dashed var(--line);
+      border-radius: 12px;
     }
 
-    .slip {
+    .note {
       position: relative;
-      padding: 22px 22px 24px;
-      background-color: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      padding: 20px 34px 22px 24px;
+      border-radius: 8px;
+      background-color: var(--note);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='24' viewBox='0 0 60 24' fill='none' stroke='%23b4531a' stroke-opacity='0.2' stroke-width='0.8'%3E%3Cpath d='M0 12 C10 0 20 0 30 12 S50 24 60 12'/%3E%3Cpath d='M0 12 C10 24 20 24 30 12 S50 0 60 12'/%3E%3Cpath d='M0 12 C10 5 20 5 30 12 S50 19 60 12'/%3E%3Cpath d='M0 12 C10 19 20 19 30 12 S50 5 60 12'/%3E%3C/svg%3E");
+      box-shadow:
+        inset 0 0 0 4px var(--note),
+        inset 0 0 0 5.5px rgba(143, 63, 18, 0.55),
+        0 10px 22px -14px rgba(60, 40, 10, 0.55);
       animation: unroll 0.45s ease-out both;
       transform-origin: top;
     }
-    .slip::before {
+    /* security thread */
+    .note::after {
       content: "";
       position: absolute;
-      left: 22px;
-      right: 22px;
-      top: 0;
-      height: 3px;
-      background: var(--green);
-      border-radius: 0 0 3px 3px;
+      top: 14px;
+      bottom: 14px;
+      right: 16px;
+      width: 4px;
+      border-radius: 2px;
+      background: repeating-linear-gradient(180deg, var(--rust) 0 6px, var(--mustard) 6px 12px);
+      opacity: 0.85;
     }
-    .slip-title {
-      margin: 4px 0 14px;
+
+    .note-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 4px 0 8px;
+    }
+    .note-title {
+      margin: 0;
       font-size: 14px;
+      font-weight: 500;
       color: var(--muted);
+    }
+    .mini-coin {
+      flex: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 600;
+      color: #5a3f10;
+      background:
+        radial-gradient(circle, #f4dc92 0 56%, transparent 57%),
+        repeating-conic-gradient(#a8791f 0 6deg, #ecc96c 6deg 12deg);
+      box-shadow: 0 0 0 1px rgba(120, 80, 10, 0.4);
     }
 
     .row {
       display: flex;
       align-items: baseline;
       gap: 10px;
-      padding: 7px 0;
+      padding: 6px 0;
       font-size: 15px;
+      font-weight: 600;
     }
     .row .leader {
       flex: 1;
       min-width: 20px;
-      border-bottom: 1.5px dotted var(--border-strong);
+      border-bottom: 2px dotted rgba(143, 63, 18, 0.4);
       transform: translateY(-4px);
     }
     .row .value {
@@ -237,31 +256,34 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .row.deduction .value { color: var(--muted); }
+    .row.deduction .value { color: var(--rust-dark); }
 
-    .total {
+    .plaque {
       margin-top: 14px;
-      padding-top: 16px;
-      border-top: 1.5px solid var(--green);
+      padding: 12px 16px 14px;
+      background-color: var(--ivory);
+      border: 1.5px solid var(--rust-dark);
+      border-radius: 10px;
+      box-shadow: inset 0 0 0 3px var(--ivory), inset 0 0 0 4px rgba(143, 63, 18, 0.35);
     }
-    .total .name {
+    .plaque .name {
       font-size: 14px;
       font-weight: 600;
-      color: var(--green);
+      color: var(--rust-dark);
     }
-    .total .amount {
-      margin-top: 4px;
+    .plaque .amount {
+      margin-top: 2px;
       font-family: var(--font-display);
-      font-weight: 700;
-      font-size: clamp(30px, 8vw, 40px);
-      line-height: 1.1;
-      letter-spacing: -0.01em;
-      color: var(--green-deep);
+      font-size: clamp(24px, 6.5vw, 32px);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
       overflow-wrap: anywhere;
     }
     .keep {
       margin: 12px 0 0;
       font-size: 13px;
+      font-weight: 600;
       color: var(--muted);
     }
 
@@ -274,9 +296,9 @@
       font-weight: 500;
       color: var(--error);
       background-color: var(--error-bg);
-      border: 1px solid #f3c9c4;
-      border-left: 4px solid var(--error);
-      border-radius: 10px;
+      border: 1.5px solid #f0c3b8;
+      border-left: 5px solid var(--error);
+      border-radius: 12px;
       animation: unroll 0.3s ease-out both;
     }
     .error-box svg { flex: none; margin-top: 2px; }
@@ -290,6 +312,7 @@
       margin: 22px 0 0;
       text-align: center;
       font-size: 13px;
+      font-weight: 600;
       color: var(--muted);
     }
 
@@ -297,54 +320,50 @@
       * { animation: none !important; transition: none !important; }
     }
 
-    @media (max-width: 420px) {
-      body { padding-top: 36px; }
-      .card { padding: 24px 18px 22px; }
-      .slip { padding: 20px 16px 22px; }
+    @media (max-width: 440px) {
+      body { padding-top: 30px; }
+      .frame { padding: 12px; }
+      .card { padding: 24px 16px 22px; }
+      .note { padding: 18px 28px 20px 18px; }
     }
   </style>
 </head>
 
 <body>
   <div class="wrap">
+    <div class="frame">
+      <main class="card">
 
-    <header class="masthead">
-      <h1>Net Income Calculator</h1>
-      <p class="subtitle">Calculates your net income after tax for a set period of months</p>
-    </header>
+        <header class="masthead">
+          <h1>Net Income Calculator</h1>
+          <p class="subtitle">Calculates your net income after tax for a set period of months</p>
+        </header>
 
-    <main class="card">
-
-      <!-- Calculator inputs -->
-      <div class="field">
-        <label for="salary">Monthly salary</label>
-        <div class="input-shell">
-          <span class="affix">KES</span>
-          <input type="text" id="salary" value="50000" inputmode="decimal" autocomplete="off">
+        <!-- Calculator inputs -->
+        <div class="field">
+          <label for="salary">Monthly salary</label>
+          <div class="input-shell">
+            <span class="affix">Ksh</span>
+            <input type="text" id="salary" value="50000" inputmode="decimal" autocomplete="off">
+          </div>
         </div>
-      </div>
 
-      <div class="field">
-        <label for="months">Number of months</label>
-        <div class="input-shell">
-          <input type="text" id="months" value="12" inputmode="numeric" autocomplete="off">
-          <span class="affix end">months</span>
+        <div class="field">
+          <label for="months">Number of months</label>
+          <div class="input-shell">
+            <input type="text" id="months" value="12" inputmode="numeric" autocomplete="off">
+            <span class="affix end">months</span>
+          </div>
         </div>
-        <div class="chips" role="group" aria-label="Common periods">
-          <button type="button" class="chip" data-months="3">3 months</button>
-          <button type="button" class="chip" data-months="6">6 months</button>
-          <button type="button" class="chip" data-months="12">1 year</button>
-          <button type="button" class="chip" data-months="24">2 years</button>
+
+        <button type="button" class="cta" id="calcBtn" onclick="calculate()">Calculate net income</button>
+
+        <!-- Output area for results and error messages -->
+        <div id="output" aria-live="polite">
+          <p class="hint">Enter a monthly salary and a period, then select Calculate net income.</p>
         </div>
-      </div>
-
-      <button type="button" class="cta" id="calcBtn" onclick="calculate()">Calculate net income</button>
-
-      <!-- Output area for results and error messages -->
-      <div id="output" aria-live="polite">
-        <p class="hint">Enter a monthly salary and a period, then select Calculate net income.</p>
-      </div>
-    </main>
+      </main>
+    </div>
 
     <p class="footnote">Based on the Kenyan tax system. All amounts in Kenya Shillings (KES).</p>
   </div>
@@ -354,24 +373,6 @@
     var btn = document.getElementById("calcBtn");
     var salaryInput = document.getElementById("salary");
     var monthsInput = document.getElementById("months");
-    var chips = document.querySelectorAll(".chip");
-
-    // Highlight the quick-pick chip that matches the months field.
-    function syncChips() {
-      var current = monthsInput.value.trim();
-      chips.forEach(function (chip) {
-        chip.setAttribute("aria-pressed", chip.dataset.months === current ? "true" : "false");
-      });
-    }
-
-    chips.forEach(function (chip) {
-      chip.addEventListener("click", function () {
-        monthsInput.value = chip.dataset.months;
-        syncChips();
-      });
-    });
-    monthsInput.addEventListener("input", syncChips);
-    syncChips();
 
     // Pressing Enter in either field runs the calculation.
     [salaryInput, monthsInput].forEach(function (el) {
@@ -424,13 +425,21 @@
     function showResult(answer, salary, months) {
       output.textContent = "";
 
-      var slip = document.createElement("div");
-      slip.className = "slip";
+      var note = document.createElement("div");
+      note.className = "note";
 
+      var head = document.createElement("div");
+      head.className = "note-head";
       var title = document.createElement("p");
-      title.className = "slip-title";
+      title.className = "note-title";
       title.textContent = "Summary for " + months + (String(months).trim() === "1" ? " month" : " months");
-      slip.appendChild(title);
+      var coin = document.createElement("div");
+      coin.className = "mini-coin";
+      coin.setAttribute("aria-hidden", "true");
+      coin.textContent = "Ksh";
+      head.appendChild(title);
+      head.appendChild(coin);
+      note.appendChild(head);
 
       // Extra breakdown, calculated here only when the numbers can be read reliably.
       var salaryNum = toNumber(salary);
@@ -441,34 +450,34 @@
       if (hasBreakdown) {
         var gross = salaryNum * monthsNum;
         if (netNum <= gross) {
-          slip.appendChild(makeRow("Gross pay", formatKes(gross)));
-          slip.appendChild(makeRow("Tax and deductions", "\u2212 " + formatKes(gross - netNum), "deduction"));
+          note.appendChild(makeRow("Gross pay", formatKes(gross)));
+          note.appendChild(makeRow("Tax and deductions", "\u2212 " + formatKes(gross - netNum), "deduction"));
         } else {
           hasBreakdown = false;
         }
       }
 
-      var total = document.createElement("div");
-      total.className = "total";
+      var plaque = document.createElement("div");
+      plaque.className = "plaque";
       var tName = document.createElement("div");
       tName.className = "name";
       tName.textContent = "Total net income";
       var tAmount = document.createElement("div");
       tAmount.className = "amount";
       tAmount.textContent = answer;
-      total.appendChild(tName);
-      total.appendChild(tAmount);
-      slip.appendChild(total);
+      plaque.appendChild(tName);
+      plaque.appendChild(tAmount);
+      note.appendChild(plaque);
 
       if (hasBreakdown) {
         var pct = (netNum / (salaryNum * monthsNum)) * 100;
         var keep = document.createElement("p");
         keep.className = "keep";
         keep.textContent = "You keep " + pct.toFixed(1) + "% of your gross pay.";
-        slip.appendChild(keep);
+        note.appendChild(keep);
       }
 
-      output.appendChild(slip);
+      output.appendChild(note);
     }
 
     // Calls the server and updates the result area with formatted output or an error.
