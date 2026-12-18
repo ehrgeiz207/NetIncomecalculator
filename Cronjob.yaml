@@ -4,7 +4,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   # Resource name used to inspect, manage, or delete the CronJob
-  name: example-cronjob
+  name: netincome-cron
   # Key-value pairs used to filter, select, and group objects
   labels:
     app: example-app
@@ -27,10 +27,10 @@ spec:
           restartPolicy: Never
           containers:
             # Identifier for the container within the pod
-          - name: worker
+          - name: netincome-application
             # Container image name and tag to run
-            image: example-image:1.0
+            image: netincome:1.0
             # Controls when the node pulls the image (Always, IfNotPresent, or Never)
             imagePullPolicy: IfNotPresent
             # Arguments passed to the container's entrypoint command
-            args: ["71850", "3"]
+            args: ["50000", "1"]

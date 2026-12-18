@@ -177,7 +177,17 @@ int main(int argc, char* argv[]) {
     double paye = monthly_paye(taxable);
 
     double net_per_month = salary - nssf_amount - shif_amount - levy_amount - paye;
+
+    // Warn when the mandatory contributions are more than the salary
+    if (net_per_month < 0.0) {
+        fprintf(stderr, "Warning: the salary does not cover the minimum monthly contributions "
+            "(NSSF, SHIF and Housing Levy come to KES %.2f), so the result is negative.\n",
+            nssf_amount + shif_amount + levy_amount);
+    }
+
     double total = net_per_month * months;
+
+
 
 
     printf("Total net income : KES %.2f\n", total);

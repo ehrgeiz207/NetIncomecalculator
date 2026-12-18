@@ -31,7 +31,7 @@ spec:
         imagePullPolicy: IfNotPresent
         # Arguments passed to /netincome - monthly salary 50000, 12 months
         # Expected output: Total net income - KES 468349.80
-        args: ["45000", "12"]
+        args: ["50000", "12"]
         # CPU and memory settings
         resources:
           # Hard ceiling: the container cannot go above this

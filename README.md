@@ -25,7 +25,7 @@ Software Development Project 2026.
 
 <img src="https://img.shields.io/badge/-%20-C9973A?style=flat&labelColor=C9973A" width="100%" height="3" alt="" />
 
-## 📋 About the Program
+##  About the Program
 
 This program accepts two inputs: **Monthly gross salary** and **number of months**.
 It then calculates the total net income for the timeframe.
@@ -34,7 +34,7 @@ It is based on the Kenyan Tax system and uses the Kenyan currency (Kenya Shillin
 
 <img src="https://img.shields.io/badge/-%20-C9973A?style=flat&labelColor=C9973A" width="100%" height="3" alt="" />
 
-## 🧩 Concepts used in the Project
+##  Concepts used in the Project
 
 ### 🌿 Git
 
@@ -67,7 +67,7 @@ A **Cronjob** is a periodic job. The `CronJob.yaml` file in this project schedul
 
 <img src="https://img.shields.io/badge/-%20-C9973A?style=flat&labelColor=C9973A" width="100%" height="3" alt="" />
 
-## 🧪 Testing
+##  Testing
 
 ### `test.sh` (End-to-End Docker Tests)
 
@@ -124,43 +124,117 @@ GitHub Actions runs the project's checks automatically on a fresh virtual machin
 
 <img src="https://img.shields.io/badge/-%20-C9973A?style=flat&labelColor=C9973A" width="100%" height="3" alt="" />
 
-## 🚀 Commands & Usage
+## How to Run the Project
 
-### 1. Build the Docker Image
+| Part | What you do | Needs |
+|------|-------------|-------|
+| 1 | Run the C program directly | gcc |
+| 2 | Build the Docker image, run it, run `test.sh` | Docker Desktop running |
+| 3 | Run the C tests | gcc (and the image, for the integration test) |
+| 4 | Run on Kubernetes | The image from Part 2 |
+| 5 | Run the website and its tests | The image from Part 2 |
+| 6 | Clean up | Everything above |
+| 7 | Git and GitHub Actions | A GitHub account |
 
-Build the `netincome:1.0` image from `Dockerfile`:
+### Part 1 - Run the C program directly (no Docker)
 
-```bash
-docker build -t netincome:1.0 .
-```
+1. Compile it: `gcc -o netincome netincome.c `
+2. Run it with the values as arguments:
+   - Mac / Linux / WSL: `./netincome 50000 12`
+   - Windows (Command Prompt or Git Bash): `./netincome 50000 12`
 
-### 2. Run Tests
+   Expected output: `Total net income : KES 468349.80`
+3. Or run it without arguments and type the values when asked: `./netincome`
+4. Try bad input: `./netincome abc 2`. It prints an error and stops.
+5. Try a very small salary: `./netincome 50 1`. It prints a warning that the salary does not cover the minimum contributions, then a negative total.
 
-```bash
-gcc -Wall -Wextra -o testnetincome testnetincome.c
-./testnetincome
-./test.sh netincome:1.0
-```
+### Part 2 - Docker
 
-### 3. Kubernetes
+Open **Docker Desktop** first and wait until it says it is running. Check with `docker ps`.
 
-```bash
-minikube image load netincome:1.0
-kubectl apply -f Job.yaml
-kubectl apply -f Cronjob.yaml
-kubectl get jobs,cronjobs,pods
-kubectl logs job/netincome-job
-```
+1. Build the image: `docker build -t netincome:1.0 .`
+2. Run it: `docker run --rm netincome:1.0 50000 12`
 
-### 4. Run the webserver. End point http://localhost8000
+   Expected output: `Total net income : KES 468349.80`
+3. Run it interactively (it asks for the values): `docker run --rm -it netincome:1.0`
+4. Try bad input: `docker run --rm netincome:1.0 abc 2`
+5. Check the image size: `docker images netincome:1.0`
+6. Run the Docker tests: `bash test.sh`. All tests should pass.
 
-```bash
-python server.py
-```
+If you change `netincome.c`, rebuild the image (step 1) before running anything that uses Docker. The image keeps a copy of the old code until you do.
 
-### 5. Run the test-web while the server is running
+### Part 3 - The C tests
 
-```bash
-./test-web.sh
-```
+1. Compile the test file: `gcc -o testnetincome testnetincome.c `
+2. Run it: `./testnetincome`
 
+All tests should pass. The integration test needs the image from Part 2. The system and API tests need the website from Part 5, and are skipped if it is not running. The end-to-end test is always skipped, because you do it by hand in a browser . Running the C tests again after Part 5, with the server running, makes the system and API tests run too.
+
+### Part 4 - Kubernetes
+
+1. Start the cluster: `minikube start`
+2. Check it: `kubectl get nodes`. The node should say `Ready`.
+3. Copy the image into the cluster: `minikube image load netincome:1.0`
+4. Run the Job: `kubectl apply -f Job.yaml`
+5. Read the result: `kubectl logs job/netincome-job`
+
+   Expected output: `Total net income : KES 468349.80`
+6. Check it finished: `kubectl get jobs`. It should say `Complete`.
+7. Run the CronJob: `kubectl apply -f CronJob.yaml`, then `kubectl get cronjob`
+8. Start one run by hand instead of waiting 10 minutes:
+   `kubectl create job netincome-manual --from=cronjob/netincome-cron`
+9. Read its result: `kubectl logs job/netincome-manual`
+
+   Expected output: `Total net income : KES 39029.15`
+
+To run a Job again with new values, edit `args` in `Job.yaml`, then delete it with `kubectl delete -f Job.yaml` and apply it again. A Job is immutable.
+
+
+### Part 5 - The website
+
+Keep Docker Desktop running and make sure the image is built (Part 2). Use two terminals.
+
+1. **Terminal 1:** start the server: `python server.py` 
+2. **Terminal 2:** run the website tests: `bash test-web.sh`. All tests should pass.
+3. **Terminal 2:** run the C tests again with the server running: `./testnetincome`. Now only the end-to-end test is skipped.
+4. **Browser (the end-to-end test):** open `http://localhost:8000` and check three things.
+   - `50000` and `12` shows `KES 468,349.80`.
+   - `50` and `1` shows the result and an amber warning that the salary does not cover the minimum contributions.
+   - `abc` as the salary shows a red error box.
+
+If you change `netincome.c` or `server.py`, rebuild the image (Part 2, step 1) and restart the server with Ctrl+C then `python3 server.py`. Close the calculator's browser tab while running the tests, because an open tab can slow the server down.
+
+### Part 6 - Clean up
+
+1. Stop the server: press **Ctrl+C** in Terminal 1.
+2. Remove the Kubernetes objects: `kubectl delete -f Job.yaml -f CronJob.yaml`, then `kubectl delete job netincome-manual`
+3. Check nothing is left: `kubectl get jobs`
+4. Optional: stop the cluster with `minikube stop`.
+
+### Part 7 - Git and GitHub Actions (last)
+
+Do this once everything above works.
+
+**First time only:**
+
+1. Create the repository: `git init`, then `git branch -M main`
+2. Check that `.gitignore` is present. It keeps compiled programs and test output out of the repository.
+3. Make the first commit: `git add .`, then `git commit -m "Initial commit"`
+4. Create an empty repository on GitHub (no README, no .gitignore).
+5. Connect it: `git remote add origin <your-repo-url>`. Check with `git remote -v`.
+6. Push: `git push -u origin main`
+
+**Every time after that:**
+
+1. See what changed: `git status`
+2. `git add .`
+3. `git commit -m "A short description of the change"`
+4. `git push`
+
+**Check the pipelines:**
+
+1. Open your repository on GitHub and click the **Actions** tab.
+2. Wait for **CI** and **CI Website** to finish. A green tick means passed and a red cross means failed.
+3. If one fails, click the run, click the red job, and expand the red step to read the error.
+4. In **CI**, find the 4 jobs: `lint`, `build-and-test`, `kubernetes-test` and `publish`. Download the `build-output` artifact to see `test-results.txt`.
+5. After a push to `main`, the image appears in the **Packages** section of your GitHub profile or repository.

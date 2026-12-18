@@ -302,6 +302,18 @@
       animation: unroll 0.3s ease-out both;
     }
     .error-box svg { flex: none; margin-top: 2px; }
+    .warning-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--rust-dark);
+      background-color: #fdf3d6;
+      border: 1.5px solid var(--mustard);
+      border-left: 5px solid var(--rust);
+      border-radius: 12px;
+      animation: unroll 0.3s ease-out both;
+    }
 
     @keyframes unroll {
       from { opacity: 0; transform: translateY(-6px) scaleY(0.96); }
@@ -422,7 +434,7 @@
       output.appendChild(box);
     }
 
-    function showResult(answer, salary, months) {
+     function showResult(answer, salary, months, warning) {
       output.textContent = "";
 
       var note = document.createElement("div");
@@ -469,7 +481,7 @@
       plaque.appendChild(tAmount);
       note.appendChild(plaque);
 
-      if (hasBreakdown) {
+      if (hasBreakdown && netNum >= 0) {
         var pct = (netNum / (salaryNum * monthsNum)) * 100;
         var keep = document.createElement("p");
         keep.className = "keep";
@@ -478,6 +490,15 @@
       }
 
       output.appendChild(note);
+      
+      // Show the server's warning (for very small salaries) under the note
+      if (warning) {
+        var warn = document.createElement("div");
+        warn.className = "warning-box";
+        warn.setAttribute("role", "alert");
+        warn.textContent = warning;
+        output.appendChild(warn);
+      }
     }
 
     // Calls the server and updates the result area with formatted output or an error.
@@ -504,7 +525,7 @@
           var parts = data.output.split(": ");
           var answer = parts.length > 1 ? parts[1] : data.output;
 
-          showResult(answer, salary, months);
+          showResult(answer, salary, months, data.warning);
         })
         .catch(function () {
           showError("Cannot reach the server. Is the server running?");

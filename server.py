@@ -1,7 +1,7 @@
 #This is a webserver that displays the index.html and runs the C file inside docker
 import json
 import subprocess
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 IMAGE = "netincome:1.0"   # image 
@@ -44,6 +44,9 @@ class Handler(BaseHTTPRequestHandler):
         # Exit code 0 = success. Anything else = the C program reported an error.
         if run.returncode == 0:
             answer = {"ok": True, "output": run.stdout.strip()}
+             # The C program prints a warning on stderr for very small salaries: pass it on to the page
+            if run.stderr.strip():
+                answer["warning"] = run.stderr.strip()
         else:
             answer = {"ok": False, "output": run.stderr.strip() or "Something went wrong."}
 
@@ -55,4 +58,4 @@ class Handler(BaseHTTPRequestHandler):
 
 print("Open http://localhost:%d in your browser (Ctrl+C to stop)" % PORT)
 # Listens and keeps running until Ctrl+C is pressed
-HTTPServer(("localhost", PORT), Handler).serve_forever()
+ThreadingHTTPServer(("localhost", PORT), Handler).serve_forever()
